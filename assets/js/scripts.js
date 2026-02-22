@@ -48,6 +48,10 @@
     playerName = playerNameElement.value; 
 
     if(playerName !== ""){
+      // Hide the title and form wrapper
+      document.querySelector('h3').style.display = 'none';
+      document.querySelector('.form-wrapper').style.display = 'none';
+      
       canvasElement[0].classList.add("visible");
       // Display the player's name and score 
       document.querySelector('.game-info-wrapper').classList.add("visible");
@@ -101,20 +105,66 @@ function direction(event){
 // Function to draw our snake and the food 
 function draw() {
 	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	// Draw snake 
-	for (let i=0; i<snake.length; i++) {
-		ctx.fillStyle = "#fff";
-		ctx.strokeStyle = "red";
-	  ctx.fillRect(snake[i].x,
-	    snake[i].y, scale, scale);
-      ctx.strokeRect(snake[i].x,snake[i].y,scale,scale);  
-	}
+  // Draw snake
+  for (let i = 0; i < snake.length; i++) {
+
+    // head different color
+    if (i === 0) {
+      ctx.fillStyle = "#00ffcc";   // head color
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = "#00ffcc";
+    } else {
+      ctx.fillStyle = "#22c55e";   // body color
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = "#22c55e";
+    }
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+
+    // rounded snake body
+    ctx.beginPath();
+    ctx.roundRect(snake[i].x, snake[i].y, scale, scale, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+  }
 	// console.log(snake);
 	// Draw food 
-	ctx.fillStyle = "#ff0";
-	ctx.strokeStyle = "green";
-	ctx.fillRect(food.x, food.y, scale, scale);
-	ctx.strokeRect(food.x, food.y,scale,scale);
+  // Draw food
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = "#FFD700";
+
+  const cx = food.x + scale / 2;
+  const cy = food.y + scale / 2;
+
+  // fruit gradient
+  const gradient = ctx.createRadialGradient(
+    cx, cy, 2,
+    cx, cy, scale / 2
+  );
+
+  gradient.addColorStop(0, "#fff176");
+  gradient.addColorStop(1, "#ff9800");
+
+  ctx.fillStyle = gradient;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+
+  // fruit shape
+  ctx.beginPath();
+  ctx.arc(cx, cy, scale / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // shine highlight
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  ctx.beginPath();
+  ctx.arc(cx - 4, cy - 4, scale / 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
   // old head position
   let snakeX = snake[0].x;
   let snakeY = snake[0].y;
